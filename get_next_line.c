@@ -6,111 +6,102 @@
 /*   By: ichimvis <ichimvis@student.42bangkok.co    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 13:13:57 by ichimvis          #+#    #+#             */
-/*   Updated: 2026/11/25 12:36:18 by ichimvis         ###   ########.fr       */
+/*   Updated: 2026/11/30 15:44:52 by ichimvis         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-char	*ft_next(char *buffer)
+char	*ft_join_free(char *stash, char *buf)
 {
-	char	*line;
-	int		i;
-	int		j;
+	char	*new_stash;
 
-	i = 0;
-	while (buffer[i] && buffer[i] != '\n')
-		i++;
-	if (!buffer[i])
-	{
-		free(buffer);
-		return (NULL);
-	}
-	line = ft_calloc((ft_strlen(buffer) - i + 1), sizeof(char));
-	i++;
-	j = 0;
-	while (buffer[i])
-		line[j++] = buffer[i++];
-	free(buffer);
-	return (line);
+	new_stash = ft_strjoin(stash, buf);
+	free(stash);
+	return (new_stash);
 }
 
-char	*ft_line(char *buffer)
+char	*ft_next(char *stash)
 {
-	char	*line;
-	int		i;
+	char	*leftover;
+	size_t	i;
+	size_t	j;
 
 	i = 0;
-	if (!buffer[i])
+	while (stash[i] && stash[i] != '\n')
+		i++;
+	if (!stash[i])
+	{
+		free(stash);
 		return (NULL);
-	while (buffer[i] && buffer[i] != '\n')
+	}
+	leftover = ft_calloc((ft_strlen(stash) - i + 1), sizeof(char));
+	i++;
+	j = 0;
+	while (stash[i])
+		leftover[j++] = stash[i++];
+	free(stash);
+	return (leftover);
+}
+
+char	*ft_line(char *stash)
+{
+	char	*line;
+	size_t	i;
+
+	i = 0;
+	if (!stash[i])
+		return (NULL);
+	while (stash[i] && stash[i] != '\n')
 		i++;
 	line = ft_calloc(i + 2, sizeof(char));
 	i = 0;
-	while (buffer[i] && buffer[i] != '\n')
+	while (stash[i] && stash[i] != '\n')
 	{
-		line[i] = buffer[i];
+		line[i] = stash[i];
 		i++;
 	}
-	if (buffer[i] && buffer[i] == '\n')
+	if (stash[i] && stash[i] == '\n')
 		line[i++] = '\n';
 	return (line);
 }
 
-char	*read_file(int fd, char *res)
+char	*read_file(int fd, char *stash)
 {
 	char	*buffer;
-	int		byte_read;
+	ssize_t	bytes_read;
 
-	if (!res)
-		res = ft_calloc(1, 1);
+	if (!stash)
+		stash = ft_calloc(1, 1);
 	buffer = ft_calloc(BUFFER_SIZE + 1, sizeof(char));
-	byte_read = 1;
-	while (byte_read > 0)
+	bytes_read = 1;
+	while (bytes_read > 0 && !ft_strchr(stash, '\n'))
 	{
-		byte_read = read(fd, buffer, BUFFER_SIZE);
-		if (byte_read == -1)
+		bytes_read = read(fd, buffer, BUFFER_SIZE);
+		if (bytes_read == -1)
 		{
 			free(buffer);
+			free(stash);
 			return (NULL);
 		}
-		buffer[byte_read] = 0;
-		res = ft_free(res, buffer);
-		if (ft_strchr(buffer, '\n'))
-			break ;
+		buffer[bytes_read] = 0;
+		stash = ft_join_free(stash, buffer);
 	}
 	free(buffer);
-	return (res);
+	return (stash);
 }
 
 char	*get_next_line(int fd)
 {
-	static char	*buffer;
+	static char	*stash;
 	char		*line;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	buffer = read_file(fd, buffer);
-	if (!buffer)
+	stash = read_file(fd, stash);
+	if (!stash)
 		return (NULL);
-	line = ft_line(buffer);
-	buffer = ft_next(buffer);
+	line = ft_line(stash);
+	stash = ft_next(stash);
 	return (line);
 }
-
-// ulimit -s
-// ulimit -n
-
-/*
-#include <fcntl.h>
-
-int	main(void)
-{
-	int	fd;
-
-	fd = open("test.txt", O_RDONLY);
-	char * line;
-	while ((line = get_next_line(fd)))
-		printf("%s", line;
-}
-*/
