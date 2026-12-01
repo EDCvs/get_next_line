@@ -6,7 +6,7 @@
 /*   By: ichimvis <ichimvis@student.42bangkok.co    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 13:13:57 by ichimvis          #+#    #+#             */
-/*   Updated: 2026/11/30 15:44:52 by ichimvis         ###   ########.fr       */
+/*   Updated: 2026/12/01 14:33:30 by ichimvis         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,8 +61,8 @@ char	*ft_line(char *stash)
 		line[i] = stash[i];
 		i++;
 	}
-	if (stash[i] && stash[i] == '\n')
-		line[i++] = '\n';
+	if (stash[i] == '\n')
+		line[i] = '\n';
 	return (line);
 }
 
